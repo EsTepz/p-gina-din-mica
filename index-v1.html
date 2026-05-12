@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenida - V1</title>
+</head>
+<body>
+
+  
+    <img id="logoEmpresa" src="" alt="Logo de la empresa" width="100">
+    <h1 id="nombreEmpresa"></h1>
+    <p><strong>Fecha:</strong> <span id="fechaActual"></span></p>
+
+    <h2 id="tituloMensaje"></h2>
+    <p><strong>Para:</strong> <span id="nombreEmpleado"></span> (<span id="departamentoEmpleado"></span>)</p>
+    
+    <p id="mensajeEmpresa"></p>
+    
+    <p><strong>Atentamente:</strong> <span id="emisorEmpresa"></span></p>
+
+    <script>
+        async function cargarDatos() {
+            try {
+                const respuestaJson = await fetch('empresa.json');
+                const datosEmpresa = await respuestaJson.json();
+
+              
+                const respuestaXml = await fetch('empleados.xml');
+                const textoXml = await respuestaXml.text();
+     
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(textoXml, "application/xml");
+
+                const empleado = xmlDoc.querySelector("empleado");
+                const nombre = empleado.querySelector("nombre"). textContent;
+                const apellidos = empleado.querySelector("apellidos"). textContent;
+                const departamento = empleado.querySelector("departamento"). textContent;
+
+                const fecha = new date().toLocaleDateString('es-MX' , { 
+                    year: 'numeric', month: 'long', day: 'numeric' 
+                });
+                 
+                document.getElementById('logoEmpresa').src = datosEmpresa.logo;
+                document.getElementById('nombreEmpresa').textContent = datosEmpresa.nombreEmpresa;
+                document.getElementById('fechaActual').textContent = fecha;
+                document.getElementById('tituloMensaje').textContent = datosEmpresa.tituloMensaje;
+
+                document.getElementById('nombreEmpleado').textContent = `${nombre} ${apellidos}`;
+                document.getElementById('departamentoEmpleado').textContent = departamento;
+
+                document.getElementById('mensajeEmpresa').textContent = datosEmpresa.mensaje;
+                document.getElementById('emisorEmpresa').textContent = datosEmpresa.emisor;
+
+            } catch (error) {
+                console.error('Error al leer los archivos:',error);
+                document.body.innerHTML += "<p>Error al cargar los datos. Revisa la consola para más detalles.</p>";
+
+            }
+        }
+
+        cargarDatos();
+    </script>  
+</body>
+</html>

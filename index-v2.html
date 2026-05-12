@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenida - V2</title>
+    <style>
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        
+        .carta-bienvenida {
+            background-color: #ffffff6a;
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-top: 6px solid #2563eb;
+        }
+
+        
+        .cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-empresa {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #logoEmpresa {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        #nombreEmpresa {
+            margin: 0;
+            font-size: 24px;
+            color: #1f2937;
+        }
+
+        .fecha {
+            color: #6b7280;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        #tituloMensaje {
+            color: #2563eb;
+            font-size: 22px;
+            margin-top: 0;
+        }
+
+        .destinatario {
+            font-size: 18px;
+            color: #374151;
+            margin-bottom: 20px;
+        }
+
+        .destinatario span {
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .etiqueta-dept {
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        #mensajeEmpresa {
+            line-height: 1.6;
+            color: #4b5563;
+            font-size: 16px;
+        }
+
+        
+        .firma-contenedor {
+            margin-top: 40px;
+            text-align: right;
+        }
+
+        #emisorEmpresa {
+            display: block;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .firma-texto {
+            font-family: 'Brush Script MT', cursive; 
+            font-size: 28px;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="carta-bienvenida">
+        <div class="cabecera">
+            <div class="info-empresa">
+                <img id="logoEmpresa" src="" alt="Logo">
+                <h1 id="nombreEmpresa"></h1>
+            </div>
+            <div class="fecha" id="fechaActual"></div>
+        </div>
+
+        <h2 id="tituloMensaje"></h2>
+        
+        <div class="destinatario">
+            Estimado/a: <span id="nombreEmpleado"></span>
+            <span class="etiqueta-dept" id="departamentoEmpleado"></span>
+        </div>
+        
+        <p id="mensajeEmpresa"></p>
+        
+        <div class="firma-contenedor">
+            <span id="emisorEmpresa"></span>
+            <div class="firma-texto" id="firmaPersonal"></div>
+        </div>
+    </div>
+
+    <script>
+        async function cargarDatosV2() {
+            try {
+               
+                const [resJson, resXml] = await Promise.all([
+                    fetch('empresa.json'),
+                    fetch('empleados.xml')
+                ]);
+
+                const datosEmpresa = await resJson.json();
+                const textoXml = await resXml.text();
+
+
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(textoXml, "application/xml");
+                
+                const empleado = xmlDoc.querySelector("empleado");
+                const nombre = empleado.querySelector("nombre").textContent;
+                const apellidos = empleado.querySelector("apellidos").textContent;
+                const departamento = empleado.querySelector("departamento").textContent;
+
+
+                const fecha = new Date().toLocaleDateString('es-MX', { 
+                    year: 'numeric', month: 'long', day: 'numeric' 
+                });
+
+
+                document.getElementById('logoEmpresa').src = datosEmpresa.logo;
+                document.getElementById('nombreEmpresa').textContent = datosEmpresa.nombreEmpresa;
+                document.getElementById('fechaActual').textContent = fecha;
+                document.getElementById('tituloMensaje').textContent = datosEmpresa.tituloMensaje;
+                document.getElementById('nombreEmpleado').textContent = `${nombre} ${apellidos}`;
+                document.getElementById('departamentoEmpleado').textContent = departamento;
+                document.getElementById('mensajeEmpresa').textContent = datosEmpresa.mensaje;
+                document.getElementById('emisorEmpresa').textContent = datosEmpresa.emisor;
+                
+
+                document.getElementById('firmaPersonal').textContent = datosEmpresa.firma;
+
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+
+        cargarDatosV2();
+    </script>
+</body>
+</html>
